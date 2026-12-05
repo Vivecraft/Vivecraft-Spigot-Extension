@@ -20,6 +20,8 @@ import java.util.function.Function;
 public class NMS_26_3 extends NMS_26_2 {
     private ReflectionField ServerboundUseItemPacket_paperTimestamp;
     private ReflectionConstructor ServerboundUseItemPacket_paper;
+    private ReflectionField ServerboundUseItemOnPacket_paperTimestamp;
+    private ReflectionConstructor ServerboundUseItemOnPacket_paper;
 
     @Override
     protected void initPackets() {
@@ -28,6 +30,10 @@ public class NMS_26_3 extends NMS_26_2 {
             "timestamp", false);
         this.ServerboundUseItemPacket_paper = ReflectionConstructor.getRaw(false, ServerboundUseItemPacket.class,
             InteractionHand.class, int.class, float.class, float.class, long.class);
+        this.ServerboundUseItemOnPacket_paperTimestamp = ReflectionField.getRaw(ServerboundUseItemOnPacket.class,
+            "timestamp", false);
+        this.ServerboundUseItemOnPacket_paper = ReflectionConstructor.getRaw(false, ServerboundUseItemOnPacket.class,
+            InteractionHand.class, BlockHitResult.class, int.class, long.class);
     }
 
     @Override
@@ -39,13 +45,32 @@ public class NMS_26_3 extends NMS_26_2 {
     }
 
     @Override
-    protected Object modifyUsePacket(ServerboundUseItemPacket packet, float xRot, float yRot) {
+    protected Object modifyUsePacket(ServerboundUseItemPacket packet, boolean maybeSwapHands, float xRot, float yRot) {
+        InteractionHand hand = packet.hand();
+        if (maybeSwapHands && packet.hand() == InteractionHand.OFF_HAND) {
+            hand = InteractionHand.MAIN_HAND;
+        }
         // packet is now a record, can't change fields
         if (this.ServerboundUseItemPacket_paper != null && this.ServerboundUseItemPacket_paperTimestamp != null) {
-            return this.ServerboundUseItemPacket_paper.newInstance(packet.hand(), packet.sequence(), yRot, xRot,
+            return this.ServerboundUseItemPacket_paper.newInstance(hand, packet.sequence(), yRot, xRot,
                 this.ServerboundUseItemPacket_paperTimestamp.get(packet));
         } else {
-            return new ServerboundUseItemPacket(packet.hand(), packet.sequence(), yRot, xRot);
+            return new ServerboundUseItemPacket(hand, packet.sequence(), yRot, xRot);
+        }
+    }
+
+    @Override
+    protected Object modifyUseOnPacket(ServerboundUseItemOnPacket packet, boolean maybeSwapHands) {
+        InteractionHand hand = packet.hand();
+        if (maybeSwapHands && packet.hand() == InteractionHand.OFF_HAND) {
+            hand = InteractionHand.MAIN_HAND;
+        }
+        // packet is now a record, can't change fields
+        if (this.ServerboundUseItemOnPacket_paper != null && this.ServerboundUseItemOnPacket_paperTimestamp != null) {
+            return this.ServerboundUseItemOnPacket_paper.newInstance(hand, packet.hitResult(), packet.sequence(),
+                this.ServerboundUseItemOnPacket_paperTimestamp.get(packet));
+        } else {
+            return new ServerboundUseItemOnPacket(hand, packet.hitResult(), packet.sequence());
         }
     }
 

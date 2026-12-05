@@ -41,9 +41,6 @@ public class NMS_1_21_5 extends NMS_1_21_3 {
     protected ReflectionMethod Level_playSound;
     protected ReflectionMethod Entity_getSoundSource;
 
-    protected ReflectionField InteractionHand_MAIN_HAND;
-    protected ReflectionField InteractionHand_OFF_HAND;
-
     protected ReflectionMethod LivingEntity_getSecondsToDisableBlocking;
     protected ReflectionMethod LivingEntity_knockback;
     protected ReflectionField Entity_hurtMarked;
@@ -91,9 +88,6 @@ public class NMS_1_21_5 extends NMS_1_21_3 {
         this.DamageTypeTags_IS_PROJECTILE = ReflectionField.getField(DamageTypeTagsMapping.FIELD_IS_PROJECTILE);
         this.DamageTypeTags_NO_IMPACT = ReflectionField.getField(DamageTypeTagsMapping.FIELD_NO_IMPACT);
         this.DamageTypeTags_NO_KNOCKBACK = ReflectionField.getField(DamageTypeTagsMapping.FIELD_NO_KNOCKBACK);
-
-        this.InteractionHand_MAIN_HAND = ReflectionField.getField(InteractionHandMapping.FIELD_MAIN_HAND);
-        this.InteractionHand_OFF_HAND = ReflectionField.getField(InteractionHandMapping.FIELD_OFF_HAND);
 
         this.LivingEntity = ClassGetter.getClass(true, LivingEntityMapping.MAPPING);
         this.LivingEntity_knockback = ReflectionMethod.getMethod(LivingEntityMapping.METHOD_KNOCKBACK_1);

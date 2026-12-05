@@ -190,12 +190,14 @@ accessors {
         method("net.minecraft.network.protocol.PacketType", "type")
     }
     mapClass("net.minecraft.network.protocol.game.ServerboundUseItemPacket") {
+        field("net.minecraft.world.InteractionHand", "hand")
         field("float", "yRot")
         field("float", "xRot")
         field("net.minecraft.util.BlockPos", "field_179725_b")
         method("int", "getFace")
     }
     mapClass("net.minecraft.network.protocol.game.ServerboundUseItemOnPacket") {
+        field("net.minecraft.world.InteractionHand", "hand")
         field("net.minecraft.world.phys.BlockHitResult", "blockHit") // 1.14+
         // pre 1.14
         field("net.minecraft.util.math.BlockPos", "field_179725_b")

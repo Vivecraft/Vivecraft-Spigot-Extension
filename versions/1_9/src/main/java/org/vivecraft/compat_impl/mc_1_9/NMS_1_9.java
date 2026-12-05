@@ -12,10 +12,12 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.vivecraft.ViveMain;
+import org.vivecraft.VivePlayer;
 import org.vivecraft.accessors.*;
 import org.vivecraft.api.data.VRBodyPart;
 import org.vivecraft.compat.BukkitReflector;
 import org.vivecraft.compat_impl.mc_1_8.NMS_1_8;
+import org.vivecraft.network.NetworkVersion;
 import org.vivecraft.util.reflection.ReflectionField;
 import org.vivecraft.util.reflection.ReflectionMethod;
 
@@ -38,12 +40,21 @@ public class NMS_1_9 extends NMS_1_8 {
     protected ReflectionField ServerboundUseItemOnPacket_blockPos;
     protected ReflectionField ServerboundUseItemOnPacket_hitDir;
 
+    protected ReflectionField ServerboundUseItemPacket_hand;
+    protected ReflectionField ServerboundUseItemOnPacket_hand;
+
+    protected ReflectionField InteractionHand_MAIN_HAND;
+    protected ReflectionField InteractionHand_OFF_HAND;
+
     private ReflectionMethod LivingEntity_knockback;
 
     @Override
     protected void init() {
         super.init();
         this.EquipmentSlot_MAINHAND = ReflectionField.getField(EquipmentSlotMapping.FIELD_MAINHAND);
+
+        this.InteractionHand_MAIN_HAND = ReflectionField.getField(InteractionHandMapping.FIELD_MAIN_HAND);
+        this.InteractionHand_OFF_HAND = ReflectionField.getField(InteractionHandMapping.FIELD_OFF_HAND);
     }
 
     @Override
@@ -85,6 +96,13 @@ public class NMS_1_9 extends NMS_1_8 {
             ServerboundUseItemOnPacketMapping.FIELD_FIELD_179725_B);
         this.ServerboundUseItemOnPacket_hitDir = ReflectionField.getField(
             ServerboundUseItemOnPacketMapping.FIELD_FIELD_149579_D);
+    }
+
+    @Override
+    protected void initAimFix() {
+        super.initAimFix();
+        this.ServerboundUseItemPacket_hand = ReflectionField.getField(ServerboundUseItemPacketMapping.FIELD_HAND);
+        this.ServerboundUseItemOnPacket_hand = ReflectionField.getField(ServerboundUseItemOnPacketMapping.FIELD_HAND);
     }
 
     @Override
@@ -163,6 +181,29 @@ public class NMS_1_9 extends NMS_1_8 {
     @Override
     protected boolean isInteractPacket(Object packet) {
         return this.ServerboundUseItemOnPacket.isInstance(packet);
+    }
+
+    @Override
+    public void handlePacket(Object player, Object packet, Object packetListener, float xRot, float yRot) {
+        // if a use packet uses the offhand item and dualwielding is active, switch it to the main hand
+        if (isVRPlayer(player)) {
+            VivePlayer vive = getVRPlayer(player);
+            if (vive.activeBodyPart == VRBodyPart.OFF_HAND && ViveMain.CONFIG.dualWielding.get() &&
+                NetworkVersion.DUAL_WIELDING.accepts(vive.networkVersion))
+            {
+                if (this.ServerboundUseItemPacket.isInstance(packet) &&
+                    this.ServerboundUseItemPacket_hand.get(packet) == this.InteractionHand_OFF_HAND.get())
+                {
+                    this.ServerboundUseItemPacket_hand.set(packet, this.InteractionHand_MAIN_HAND.get());
+                }
+                if (this.ServerboundUseItemOnPacket.isInstance(packet) &&
+                    this.ServerboundUseItemOnPacket_hand.get(packet) == this.InteractionHand_OFF_HAND.get())
+                {
+                    this.ServerboundUseItemOnPacket_hand.set(packet, this.InteractionHand_MAIN_HAND.get());
+                }
+            }
+        }
+        super.handlePacket(player, packet, packetListener, xRot, yRot);
     }
 
     @Override

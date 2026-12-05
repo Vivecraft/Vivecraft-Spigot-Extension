@@ -64,6 +64,7 @@ import org.vivecraft.compat.types.BlockContext;
 import org.vivecraft.compat.types.FluidContext;
 import org.vivecraft.data.PlayerState;
 import org.vivecraft.debug.Debug;
+import org.vivecraft.network.NetworkVersion;
 import org.vivecraft.util.MathUtils;
 import org.vivecraft.util.reflection.ReflectionField;
 import org.vivecraft.util.reflection.ReflectionMethod;
@@ -89,8 +90,10 @@ public class NMS_26_1 implements NMSHelper {
     private final ReflectionField Mob_DEFAULT_ATTACK_REACH;
     private final ReflectionField Mob_goalSelector;
     private final ReflectionField Mob_targetSelector;
+    protected ReflectionField ServerboundUseItemPacket_hand;
     protected ReflectionField ServerboundUseItemPacket_xRot;
     protected ReflectionField ServerboundUseItemPacket_yRot;
+    protected ReflectionField ServerboundUseItemOnPacket_hand;
     private final ReflectionField Inventory_selected;
 
     private final ReflectionMethod Entity_removeAfterChangingDimensions;
@@ -137,6 +140,8 @@ public class NMS_26_1 implements NMSHelper {
     protected void initPackets() {
         this.ServerboundUseItemPacket_xRot = ReflectionField.getRaw(ServerboundUseItemPacket.class, "xRot");
         this.ServerboundUseItemPacket_yRot = ReflectionField.getRaw(ServerboundUseItemPacket.class, "yRot");
+        this.ServerboundUseItemPacket_hand = ReflectionField.getRaw(ServerboundUseItemPacket.class, "hand");
+        this.ServerboundUseItemOnPacket_hand = ReflectionField.getRaw(ServerboundUseItemOnPacket.class, "hand");
     }
 
     @Override
@@ -264,8 +269,19 @@ public class NMS_26_1 implements NMSHelper {
     @SuppressWarnings("unchecked")
     @Override
     public void handlePacket(Object player, Object packet, Object packetListener, float xRot, float yRot) {
+        // if a use packet uses the offhand item and dualwielding is active, switch it to the main hand
+        boolean maybeSwapHands = false;
+        if (isVRPlayer(player)) {
+            VivePlayer vive = getVRPlayer(player);
+            maybeSwapHands = vive.activeBodyPart == VRBodyPart.OFF_HAND && ViveMain.CONFIG.dualWielding.get() &&
+                NetworkVersion.DUAL_WIELDING.accepts(vive.networkVersion);
+        }
+
         if (packet instanceof ServerboundUseItemPacket serverboundUseItemPacket) {
-            packet = modifyUsePacket(serverboundUseItemPacket, xRot, yRot);
+            packet = modifyUsePacket(serverboundUseItemPacket, maybeSwapHands, xRot, yRot);
+        }
+        if (packet instanceof ServerboundUseItemOnPacket serverboundUseItemOnPacket) {
+            packet = modifyUseOnPacket(serverboundUseItemOnPacket, maybeSwapHands);
         }
         if (packet instanceof ServerboundPlayerActionPacket actionPacket &&
             actionPacket.getAction() == ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK &&
@@ -277,10 +293,21 @@ public class NMS_26_1 implements NMSHelper {
         ((Packet<PacketListener>) packet).handle((PacketListener) packetListener);
     }
 
-    protected Object modifyUsePacket(ServerboundUseItemPacket packet, float xRot, float yRot) {
+    protected Object modifyUsePacket(ServerboundUseItemPacket packet, boolean maybeSwapHands, float xRot, float yRot) {
         // modify the original packet
+        if (maybeSwapHands && packet.getHand() == InteractionHand.OFF_HAND) {
+            this.ServerboundUseItemPacket_hand.set(packet, InteractionHand.MAIN_HAND);
+        }
         this.ServerboundUseItemPacket_xRot.set(packet, xRot);
         this.ServerboundUseItemPacket_yRot.set(packet, yRot);
+        return packet;
+    }
+
+    protected Object modifyUseOnPacket(ServerboundUseItemOnPacket packet, boolean maybeSwapHands) {
+        // modify the original packet
+        if (maybeSwapHands && packet.getHand() == InteractionHand.OFF_HAND) {
+            this.ServerboundUseItemOnPacket_hand.set(packet, InteractionHand.MAIN_HAND);
+        }
         return packet;
     }
 
