@@ -302,8 +302,9 @@ public class NetworkHandler implements PluginMessageListener {
             newBodyPart = VRBodyPart.MAIN_HAND;
         }
         vivePlayer.useBodyPartForAim = activeBodypart.useForAim;
-        if (vivePlayer.activeBodyPart != newBodyPart && !vivePlayer.isDrawing() && ViveMain.CONFIG.dualWielding.get() &&
-            NetworkVersion.DUAL_WIELDING.accepts(vivePlayer.networkVersion))
+        if (vivePlayer.activeBodyPart != newBodyPart && !vivePlayer.isDrawing() &&
+            newBodyPart != VRBodyPart.HEAD && // head is just used as aim device, not as item source
+            ViveMain.CONFIG.dualWielding.get() && NetworkVersion.DUAL_WIELDING.accepts(vivePlayer.networkVersion))
         {
             // handle equipment changes
             if (vivePlayer.itemOverride != null) {
