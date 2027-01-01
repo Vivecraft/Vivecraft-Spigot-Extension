@@ -366,4 +366,12 @@ public interface NMSHelper {
     float doShieldBlocking(
         Player player, ItemStack itemStack, VRBodyPart hand, double angle, Entity attacker, float damage,
         EntityDamageEvent event);
+
+    /**
+     * checks if the given itemStack is the actively used item of the given player,
+     * and if so sets the active item hand to the offhand
+     *
+     * @param nmsStack ItemsStack to check if it is used
+     */
+    void swapUsedItemHandIfUsing(Player player, Object nmsStack);
 }

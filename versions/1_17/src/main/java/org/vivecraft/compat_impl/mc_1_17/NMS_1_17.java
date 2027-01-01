@@ -2,8 +2,10 @@ package org.vivecraft.compat_impl.mc_1_17;
 
 import org.bukkit.util.Vector;
 import org.vivecraft.accessors.EntityMapping;
+import org.vivecraft.accessors.LivingEntityMapping;
 import org.vivecraft.accessors.MobMapping;
 import org.vivecraft.compat_impl.mc_1_16.NMS_1_16;
+import org.vivecraft.util.reflection.ReflectionField;
 import org.vivecraft.util.reflection.ReflectionMethod;
 
 public class NMS_1_17 extends NMS_1_16 {
@@ -14,6 +16,15 @@ public class NMS_1_17 extends NMS_1_16 {
     protected ReflectionMethod Entity_setYRot;
 
     protected ReflectionMethod Mob_getMeleeAttackRangeSqr;
+
+    protected ReflectionField LivingEntity_LIVING_ENTITY_FLAG_OFF_HAND;
+
+    @Override
+    protected void initSetFlag() {
+        super.initSetFlag();
+        this.LivingEntity_LIVING_ENTITY_FLAG_OFF_HAND = ReflectionField.getField(
+            LivingEntityMapping.FIELD_LIVING_ENTITY_FLAG_OFF_HAND);
+    }
 
     @Override
     protected void initRotation() {
@@ -50,5 +61,10 @@ public class NMS_1_17 extends NMS_1_16 {
             return (double) this.Mob_getMeleeAttackRangeSqr.invoke(mob, target);
         }
         return attackRangeSqr;
+    }
+
+    @Override
+    protected int getLivingEntityOffhandFlagValue() {
+        return (int) this.LivingEntity_LIVING_ENTITY_FLAG_OFF_HAND.get();
     }
 }

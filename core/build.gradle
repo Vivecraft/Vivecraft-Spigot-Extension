@@ -55,6 +55,8 @@ accessors {
 
 
     mapClass("net.minecraft.world.entity.LivingEntity") {
+        field("int", "LIVING_ENTITY_FLAG_OFF_HAND")
+        field("net.minecraft.network.syncher.EntityDataAccessor", "DATA_LIVING_ENTITY_FLAGS")
         field("float", "yBodyRot")
         field("float", "yHeadRot")
         field("float", "yHeadRotO")
@@ -71,6 +73,10 @@ accessors {
         method("float", "getSecondsToDisableBlocking")
         method("void", "knockback", "double", "double", "double")
         method("boolean", "canDisableShield")
+        method("void", "setLivingEntityFlag", "int", "boolean") // 1.13+
+        method("net.minecraft.world.InteractionHand", "getUsedItemHand")
+        method("boolean", "isUsingItem")
+        method("net.minecraft.world.item.ItemStack", "getUseItem")
     }
 
     mapClass("net.minecraft.world.entity.Entity") {
@@ -610,6 +616,7 @@ accessors {
         field("net.minecraft.network.syncher.SynchedEntityData\$DataItem[]", "itemsById")
         field("it.unimi.dsi.fastutil.ints.Int2ObjectMap", "itemsById") // pre 1.20.6
         field("java.util.Map", "itemsById") // pre 1.17
+        method("void", "set", "net.minecraft.network.syncher.EntityDataAccessor", "java.lang.Object")
     }
     mapClass("net.minecraft.core.Direction") {
         field("net.minecraft.core.Vec3i", "normal")

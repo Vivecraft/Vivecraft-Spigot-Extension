@@ -21,6 +21,7 @@ public class NMS_26_4 extends NMS_26_3 {
             : Optional.empty();
     }
 
+    @Override
     protected Optional<Float> resolveBlockedDamage(
         BlocksAttacks blocksAttacks, DamageSource damageSource, float damage, double angle)
     {

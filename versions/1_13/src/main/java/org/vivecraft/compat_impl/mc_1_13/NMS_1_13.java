@@ -24,6 +24,8 @@ public class NMS_1_13 extends NMS_1_12_2 {
     protected Class<?> TranslatableContents;
     protected ReflectionMethod TranslatableContents_getKey;
 
+    protected ReflectionMethod LivingEntity_setLivingEntityFlag;
+
     @Override
     protected void init() {
         super.init();
@@ -39,6 +41,12 @@ public class NMS_1_13 extends NMS_1_12_2 {
         this.ItemStack_getHoverName = ReflectionMethod.getMethod(false, ItemStackMapping.METHOD_GET_HOVER_NAME);
         this.TranslatableContents = ClassGetter.getClass(true, TranslatableContentsMapping.MAPPING);
         this.TranslatableContents_getKey = ReflectionMethod.getMethod(TranslatableContentsMapping.METHOD_GET_KEY);
+    }
+
+    @Override
+    protected void initSetFlag() {
+        this.LivingEntity_setLivingEntityFlag = ReflectionMethod.getMethod(
+            LivingEntityMapping.METHOD_SET_LIVING_ENTITY_FLAG);
     }
 
     @Override
@@ -82,5 +90,15 @@ public class NMS_1_13 extends NMS_1_12_2 {
         Material material = attacker.getEquipment().getItemInMainHand().getType();
         return material == Material.WOODEN_AXE || material == Material.STONE_AXE || material == Material.IRON_AXE ||
             material == Material.GOLDEN_AXE || material == Material.DIAMOND_AXE;
+    }
+
+    @Override
+    protected void setLivingEntityOffhandFlag(Object nmsPlayer) {
+        this.LivingEntity_setLivingEntityFlag.invoke(nmsPlayer,
+            this.getLivingEntityOffhandFlagValue(), true);
+    }
+
+    protected int getLivingEntityOffhandFlagValue() {
+        return 2;
     }
 }

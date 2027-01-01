@@ -844,4 +844,10 @@ public class NMS_1_8 implements NMSHelper {
     {
         return 0;
     }
+
+
+    @Override
+    public void swapUsedItemHandIfUsing(Player bukkitPlayer, Object nmsStack) {
+        // no offhand to set in 1.8
+    }
 }

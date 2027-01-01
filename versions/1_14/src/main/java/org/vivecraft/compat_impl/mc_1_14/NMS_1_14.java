@@ -37,7 +37,6 @@ public class NMS_1_14 extends NMS_1_13_2 {
     protected ReflectionMethod Entity_getPose;
     protected ReflectionMethod Entity_setPose;
     protected ReflectionField Entity_DATA_POSE;
-    protected ReflectionMethod Entity_getEntityData;
     protected ReflectionField SynchedEntityData_itemsById;
     protected ReflectionMethod DataItem_getAccessor;
     protected ReflectionMethod EntityDataAccessor_id;
@@ -67,7 +66,6 @@ public class NMS_1_14 extends NMS_1_13_2 {
         this.Pose_SWIMMING = ReflectionField.getField(PoseMapping.FIELD_SWIMMING);
 
         this.Entity_DATA_POSE = ReflectionField.getField(EntityMapping.FIELD_DATA_POSE);
-        this.Entity_getEntityData = ReflectionMethod.getMethod(EntityMapping.METHOD_GET_ENTITY_DATA);
         this.SynchedEntityData_itemsById = ReflectionField.getField(SynchedEntityDataMapping.FIELD_ITEMS_BY_ID,
             SynchedEntityDataMapping.FIELD_ITEMS_BY_ID_1, SynchedEntityDataMapping.FIELD_ITEMS_BY_ID_2);
         this.DataItem_getAccessor = ReflectionMethod.getMethod(SynchedEntityData$DataItemMapping.METHOD_GET_ACCESSOR);

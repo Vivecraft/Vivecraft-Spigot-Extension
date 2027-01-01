@@ -103,6 +103,11 @@ public class NMS_26_1 implements NMSHelper {
     protected ReflectionMethod LivingEntity_blockedByItem;
     protected ReflectionMethod BlocksAttacks_disablePaper;
 
+
+    private final ReflectionField LivingEntity_LIVING_ENTITY_FLAG_OFF_HAND;
+    private final ReflectionMethod LivingEntity_setLivingEntityFlag;
+
+
     public NMS_26_1() {
         this.ServerGamePacketListenerImpl_aboveGroundTickCount = ReflectionField.getRaw(
             ServerGamePacketListenerImpl.class, "aboveGroundTickCount");
@@ -127,6 +132,10 @@ public class NMS_26_1 implements NMSHelper {
             "removeAfterChangingDimensions", true);
         this.Mob_getAttackBoundingBox = ReflectionMethod.getRaw(Mob.class, "getAttackBoundingBox", true, double.class);
         this.LivingEntity_getHitbox = ReflectionMethod.getRaw(LivingEntity.class, "getHitbox", true);
+        this.LivingEntity_LIVING_ENTITY_FLAG_OFF_HAND = ReflectionField.getRaw(LivingEntity.class,
+            "LIVING_ENTITY_FLAG_OFF_HAND");
+        this.LivingEntity_setLivingEntityFlag = ReflectionMethod.getRaw(LivingEntity.class, "setLivingEntityFlag", true,
+            int.class, boolean.class);
         initShield();
         initPackets();
     }
@@ -900,5 +909,18 @@ public class NMS_26_1 implements NMSHelper {
         }
 
         player.knockback(0.4F, xd, zd);
+    }
+
+    @Override
+    public void swapUsedItemHandIfUsing(org.bukkit.entity.Player bukkitPlayer, Object nmsStack) {
+        if (nmsStack instanceof ItemStack itemStack) {
+            ServerPlayer player = (ServerPlayer) BukkitReflector.getEntityHandle(bukkitPlayer);
+            if (player.isUsingItem() && player.getUsedItemHand() == InteractionHand.MAIN_HAND &&
+                player.getUseItem() == itemStack)
+            {
+                this.LivingEntity_setLivingEntityFlag.invoke(player,
+                    this.LivingEntity_LIVING_ENTITY_FLAG_OFF_HAND.get(), true);
+            }
+        }
     }
 }

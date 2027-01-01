@@ -319,6 +319,12 @@ public class NetworkHandler implements PluginMessageListener {
                     }
                 }
 
+                if (vivePlayer.activeBodyPart == VRBodyPart.OFF_HAND) {
+                    // if the off hand was active, we need to check if it started using an item,
+                    // then we need to swap the used item hand
+                    ViveMain.NMS.swapUsedItemHandIfUsing(vivePlayer.player, newNmsItem);
+                }
+
                 // in case the item broke, we need to move the new empty item to the old slot
                 ViveMain.NMS.setHandItemInternal(vivePlayer.player,
                     vivePlayer.itemOverride.overridePart,
@@ -336,7 +342,7 @@ public class NetworkHandler implements PluginMessageListener {
                 vivePlayer.itemOverride = null;
             }
 
-            // we only need to cache it the new hand is not the main hand
+            // we only need to cache it, if the new hand is not the main hand
             if (newBodyPart != VRBodyPart.MAIN_HAND) {
                 vivePlayer.itemOverride = new ItemOverride(
                     newBodyPart,

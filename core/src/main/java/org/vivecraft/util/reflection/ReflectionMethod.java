@@ -141,6 +141,10 @@ public class ReflectionMethod {
         try {
             return getRaw(ClassGetter.getRaw(cls), methodName, critical, args);
         } catch (ClassNotFoundException e) {
+            if (!critical) {
+                Debug.log("couldn't find method %s.%s with args: %s", cls, methodName, Arrays.toString(args));
+                return null;
+            }
             throw new RuntimeException(
                 "couldn't find method " + cls + "." + methodName + " with args: " + Arrays.toString(args), e);
         }

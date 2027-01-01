@@ -48,6 +48,13 @@ public class NMS_1_9 extends NMS_1_8 {
 
     private ReflectionMethod LivingEntity_knockback;
 
+    protected ReflectionMethod SynchedEntityData_set;
+    protected ReflectionMethod Entity_getEntityData;
+    protected ReflectionMethod LivingEntity_isUsingItem;
+    protected ReflectionMethod LivingEntity_getUsedItemHand;
+    protected ReflectionMethod LivingEntity_getUseItem;
+    protected ReflectionField LivingEntity_DATA_LIVING_ENTITY_FLAGS;
+
     @Override
     protected void init() {
         super.init();
@@ -55,6 +62,22 @@ public class NMS_1_9 extends NMS_1_8 {
 
         this.InteractionHand_MAIN_HAND = ReflectionField.getField(InteractionHandMapping.FIELD_MAIN_HAND);
         this.InteractionHand_OFF_HAND = ReflectionField.getField(InteractionHandMapping.FIELD_OFF_HAND);
+
+        this.Entity_getEntityData = ReflectionMethod.getMethod(EntityMapping.METHOD_GET_ENTITY_DATA);
+        this.SynchedEntityData_set = ReflectionMethod.getMethod(SynchedEntityDataMapping.METHOD_SET);
+        initHandSwap();
+    }
+
+    protected void initHandSwap() {
+        this.LivingEntity_isUsingItem = ReflectionMethod.getMethod(LivingEntityMapping.METHOD_IS_USING_ITEM);
+        this.LivingEntity_getUsedItemHand = ReflectionMethod.getMethod(LivingEntityMapping.METHOD_GET_USED_ITEM_HAND);
+        this.LivingEntity_getUseItem = ReflectionMethod.getMethod(LivingEntityMapping.METHOD_GET_USE_ITEM);
+        initSetFlag();
+    }
+
+    protected void initSetFlag() {
+        this.LivingEntity_DATA_LIVING_ENTITY_FLAGS = ReflectionField.getField(
+            LivingEntityMapping.FIELD_DATA_LIVING_ENTITY_FLAGS);
     }
 
     @Override
@@ -286,5 +309,24 @@ public class NMS_1_9 extends NMS_1_8 {
         this.LivingEntity_knockback.invoke(BukkitReflector.getEntityHandle(attacker),
             BukkitReflector.getEntityHandle(player), 0.5F, playerPos.getX() - attackerPos.getX(),
             playerPos.getZ() - attackerPos.getZ());
+    }
+
+    @Override
+    public void swapUsedItemHandIfUsing(Player bukkitPlayer, Object nmsStack) {
+        if (nmsStack != null) {
+            Object nmsPlayer = BukkitReflector.getEntityHandle(bukkitPlayer);
+            if ((boolean) this.LivingEntity_isUsingItem.invoke(nmsPlayer) &&
+                this.LivingEntity_getUsedItemHand.invoke(nmsPlayer) == InteractionHand_MAIN_HAND.get() &&
+                this.LivingEntity_getUseItem.invoke(nmsPlayer) == nmsStack)
+            {
+                this.setLivingEntityOffhandFlag(nmsPlayer);
+            }
+        }
+    }
+
+    protected void setLivingEntityOffhandFlag(Object nmsPlayer) {
+        Object entityData = this.Entity_getEntityData.invoke(nmsPlayer);
+        // 3 is the 1 bit for using item + the 2 bit for offhand
+        this.SynchedEntityData_set.invoke(entityData, this.LivingEntity_DATA_LIVING_ENTITY_FLAGS.get(), (byte) 3);
     }
 }
