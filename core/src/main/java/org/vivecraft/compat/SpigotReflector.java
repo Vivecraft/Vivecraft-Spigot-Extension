@@ -22,10 +22,10 @@ public class SpigotReflector {
         "io.papermc.paper.configuration.GlobalConfiguration", "anticheat", false);
 
     private static final ReflectionField Paper_Anticheat_movedWrong = ReflectionField.getRaw(
-        "io.papermc.paper.configuration.GlobalConfiguration$Anticheat", "movedWronglyThreshold", true);
+        "io.papermc.paper.configuration.GlobalConfiguration$Anticheat", "movedWronglyThreshold", false);
 
     private static final ReflectionField Paper_Anticheat_movedTooQuickly = ReflectionField.getRaw(
-        "io.papermc.paper.configuration.GlobalConfiguration$Anticheat", "movedTooQuicklyMultiplier", true);
+        "io.papermc.paper.configuration.GlobalConfiguration$Anticheat", "movedTooQuicklyMultiplier", false);
 
     public static void setMovedWrongly(double d) {
         if (SpigotConfig_movedWrong != null) {

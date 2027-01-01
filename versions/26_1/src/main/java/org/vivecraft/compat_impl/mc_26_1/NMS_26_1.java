@@ -71,6 +71,7 @@ import org.vivecraft.util.reflection.ReflectionMethod;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -805,29 +806,40 @@ public class NMS_26_1 implements NMSHelper {
                     Entity attacker = (Entity) BukkitReflector.getEntityHandle(bukkitAttacker);
                     ServerPlayer player = (ServerPlayer) BukkitReflector.getEntityHandle(bukkitPlayer);
 
-                    // reduce damage
-                    float damageBlocked = blocksAttacks.resolveBlockedDamage(damageSource, damage, angle);
-                    boolean blocked = damageBlocked > 0;
+                    boolean blocked;
 
-                    // damage item
-                    blocksAttacks.hurtBlockingItem(player.level(), stack, player,
-                        hand == VRBodyPart.MAIN_HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND,
-                        damageBlocked);
-
-                    if (blocked && !damageSource.is(DamageTypeTags.IS_PROJECTILE) &&
-                        attacker instanceof LivingEntity livingEntity)
+                    Optional<Float> damageBlocked;
+                    if (damage <= 0 &&
+                        // null here means feature not supported
+                        (damageBlocked = doZeroDamageKnockback(stack, blocksAttacks, damageSource, angle)) != null)
                     {
-                        // attacker knockback
-                        doAttackerKnockback(livingEntity, player, damageSource, damage, damageBlocked >= damage);
+                        blocked = damageBlocked.isPresent();
+                    } else {
+                        // reduce damage
+                        damageBlocked = resolveBlockedDamage(blocksAttacks, damageSource, damage, angle);
+                        blocked = damageBlocked.isPresent() && damageBlocked.get() > 0;
 
-                        // do disable
-                        float secondsToDisableBlocking = livingEntity.getSecondsToDisableBlocking();
-                        if (secondsToDisableBlocking > 0.0F) {
-                            if (this.BlocksAttacks_disablePaper != null) {
-                                this.BlocksAttacks_disablePaper.invoke(blocksAttacks, player.level(), player,
-                                    secondsToDisableBlocking, stack, livingEntity);
-                            } else {
-                                blocksAttacks.disable(player.level(), player, secondsToDisableBlocking, stack);
+                        // damage item
+                        blocksAttacks.hurtBlockingItem(player.level(), stack, player,
+                            hand == VRBodyPart.MAIN_HAND ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND,
+                            damageBlocked.orElse(0F));
+
+                        if (blocked && !damageSource.is(DamageTypeTags.IS_PROJECTILE) &&
+                            attacker instanceof LivingEntity livingEntity)
+                        {
+                            // attacker knockback
+                            doAttackerKnockback(livingEntity, player, damageSource, damage,
+                                damageBlocked.get() >= damage);
+
+                            // do disable
+                            float secondsToDisableBlocking = livingEntity.getSecondsToDisableBlocking();
+                            if (secondsToDisableBlocking > 0.0F) {
+                                if (this.BlocksAttacks_disablePaper != null) {
+                                    this.BlocksAttacks_disablePaper.invoke(blocksAttacks, player.level(), player,
+                                        secondsToDisableBlocking, stack, livingEntity);
+                                } else {
+                                    blocksAttacks.disable(player.level(), player, secondsToDisableBlocking, stack);
+                                }
                             }
                         }
                     }
@@ -837,20 +849,35 @@ public class NMS_26_1 implements NMSHelper {
                         blocksAttacks.onBlocked(player.level(), player);
                     }
 
-                    // mark hurt toi send knockback to clients
-                    if (!damageSource.is(DamageTypeTags.NO_IMPACT) && (!blocked || damage - damageBlocked > 0.0F)) {
+                    // mark hurt to send knockback to clients
+                    if (!damageSource.is(DamageTypeTags.NO_IMPACT) &&
+                        (!blocked || damage - damageBlocked.orElse(0F) > 0.0F))
+                    {
                         player.hurtMarked = true;
                     }
 
                     // player knockback
                     if (!damageSource.is(DamageTypeTags.NO_KNOCKBACK)) {
-                        doBlockKnockback(player, damageSource, damage - damageBlocked);
+                        doBlockKnockback(player, damageSource, damage - damageBlocked.orElse(0F));
                     }
-                    return damageBlocked;
+                    return damageBlocked.orElse(0F);
                 }
             }
         }
         return 0;
+    }
+
+    @Nullable
+    protected Optional<Float> doZeroDamageKnockback(
+        ItemStack stack, BlocksAttacks blocksAttacks, DamageSource damageSource, double angle)
+    {
+        return null;
+    }
+
+    protected Optional<Float> resolveBlockedDamage(
+        BlocksAttacks blocksAttacks, DamageSource damageSource, float damage, double angle)
+    {
+        return Optional.of(blocksAttacks.resolveBlockedDamage(damageSource, damage, angle));
     }
 
     protected void doAttackerKnockback(
